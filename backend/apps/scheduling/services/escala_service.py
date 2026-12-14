@@ -56,6 +56,10 @@ class SelecaoManualStrategy(EscalaStrategy):
         return GemeosService.completar_selecao(selecionados, candidatos)
 
 
+def escala_dia_24_ou_31_dezembro(escala: Escala) -> bool:
+    return escala.data.month == 12 and escala.data.day in (24, 31)
+
+
 class EscalaService:
     @staticmethod
     def candidatos_elegiveis():
@@ -225,4 +229,24 @@ class EscalaService:
             item.aplicar_funcoes(lista)
             item.save(update_fields=["funcao", "funcoes"])
 
+        if escala_dia_24_ou_31_dezembro(escala):
+            EscalaService.podar_escala_somente_com_funcao(escala)
+
+        return escala
+
+    @staticmethod
+    def podar_escala_somente_com_funcao(escala: Escala) -> Escala:
+        """Remove da escala coroinhas sem função (24 e 31/12; ignora regra de gêmeos)."""
+        for item in list(escala.itens.all()):
+            if not item.funcoes_validas():
+                item.delete()
+        ordem = 0
+        for item in escala.itens.order_by("ordem", "coroinha__nome"):
+            ordem += 1
+            if item.ordem != ordem:
+                item.ordem = ordem
+                item.save(update_fields=["ordem"])
+        if escala.todos_coroinhas:
+            escala.todos_coroinhas = False
+            escala.save(update_fields=["todos_coroinhas"])
         return escala

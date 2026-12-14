@@ -135,6 +135,30 @@ class TestEscalaService:
         assert escala.todos_coroinhas is True
         assert escala.itens.filter(coroinha_id=coroinha.id).exists()
 
+    def test_podar_24_dezembro_somente_com_funcao(self, coordenador, missa_domingo, coroinha):
+        coroinha2 = coroinha.__class__.objects.create(
+            nome="Maria",
+            data_nascimento=coroinha.data_nascimento,
+            turma=coroinha.turma,
+            status=coroinha.status,
+        )
+        escala = EscalaService.montar(
+            data=date(2026, 12, 24),
+            missa_id=missa_domingo.id,
+            modo="SelecaoManual",
+            coroinha_ids=[coroinha.id, coroinha2.id],
+            usuario=coordenador,
+        )
+        escala.refresh_from_db()
+        assert escala.itens.count() == 2
+
+        EscalaService.atribuir_funcoes(escala, {FuncaoEscala.CRUZ.value: coroinha.id})
+        escala.refresh_from_db()
+
+        assert escala.itens.count() == 1
+        assert escala.itens.get().coroinha_id == coroinha.id
+        assert escala.todos_coroinhas is False
+
     def test_mesmo_coroinha_duas_funcoes_na_missa(self, coordenador, missa_domingo, coroinha):
         escala = EscalaService.montar(
             data=date(2026, 6, 22),

@@ -16,6 +16,8 @@ import {
   diaTemNatal,
   diaTemSolenidade,
   escalaTodosDestaqueVermelho,
+  escalaExibeApenasComFuncao,
+  escalaMostraLinhaTodos,
   itensComFuncaoNaEscala,
   linhaCoroinhaV6,
   linhaTituloV6,
@@ -213,8 +215,9 @@ function EscalaCelebracaoCard({
   const nomes = linhasCoroinhasV6(escala);
   const destaqueVermelho = escalaTodosDestaqueVermelho(escala);
   const itensDestaque = itensComFuncaoNaEscala(escala);
+  const listaSomenteFuncao = escalaExibeApenasComFuncao(escala);
   const itensArrastaveis =
-    !escala.voluntarios && !escala.todos_coroinhas && escala.itens.length > 0;
+    !escala.voluntarios && !listaSomenteFuncao && escala.itens.length > 0;
 
   return (
     <div
@@ -347,18 +350,23 @@ function EscalaCelebracaoCard({
                     {linha}
                   </li>
                 ))
-              : escala.todos_coroinhas
+              : listaSomenteFuncao
                 ? (
                     <>
-                      <li className="text-sm text-muted-foreground font-mono tabular-nums font-semibold uppercase tracking-wide">
-                        01 TODOS OS COROINHAS
-                      </li>
+                      {escalaMostraLinhaTodos(escala) ? (
+                        <li className="text-sm text-muted-foreground font-mono tabular-nums font-semibold uppercase tracking-wide">
+                          01 TODOS OS COROINHAS
+                        </li>
+                      ) : null}
                       {itensDestaque.map((item, idx) => (
                         <li
                           key={item.id}
                           className="text-sm text-foreground font-mono tabular-nums flex items-center gap-1.5 font-semibold"
                         >
-                          {linhaCoroinhaV6(item, idx + 1)}
+                          {linhaCoroinhaV6(
+                            item,
+                            escalaMostraLinhaTodos(escala) ? idx + 1 : idx,
+                          )}
                           <FuncaoEscalaTags funcao={item.funcao} funcoes={item.funcoes} />
                         </li>
                       ))}

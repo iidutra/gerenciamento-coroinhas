@@ -162,6 +162,20 @@ export function ehNatal(escala: Escala): boolean {
   return mes === 12 && dia === 25;
 }
 
+/** 24 e 31/12: lista só coroinhas com função (Véspera / Ano-Novo). */
+export function ehDia24ou31Dezembro(escala: Escala): boolean {
+  const { mes, dia } = partesDataEscala(escala.data);
+  return mes === 12 && (dia === 24 || dia === 31);
+}
+
+export function escalaExibeApenasComFuncao(escala: Escala): boolean {
+  return Boolean(escala.todos_coroinhas) || ehDia24ou31Dezembro(escala);
+}
+
+export function escalaMostraLinhaTodos(escala: Escala): boolean {
+  return Boolean(escala.todos_coroinhas) && !ehDia24ou31Dezembro(escala);
+}
+
 export const TITULO_NATAL = "Missa do Natal";
 /** Horário fixo da celebração de 25/12 na escala paroquial. */
 export const HORARIO_NATAL = "19h";
@@ -284,14 +298,15 @@ export function linhaCoroinhaV6(item: EscalaItem, idx: number): string {
 export function linhasCoroinhasV6(escala: Escala): string[] {
   if (escala.voluntarios) return ["01 Participação aberta — Voluntários"];
   if (escala.itens.length === 0) return ["—"];
-  if (escala.todos_coroinhas) {
-    const linhas = ["01 TODOS OS COROINHAS"];
-    let ordem = 1;
-    for (const item of escala.itens) {
-      if (!funcoesDoItem(item).length) continue;
-      ordem += 1;
-      linhas.push(`${String(ordem).padStart(2, "0")} ${item.coroinha_nome}`);
-    }
+  if (escalaExibeApenasComFuncao(escala)) {
+    const comFuncao = escala.itens.filter((item) => funcoesDoItem(item).length > 0);
+    if (!comFuncao.length) return ["—"];
+    const linhas: string[] = [];
+    if (escalaMostraLinhaTodos(escala)) linhas.push("01 TODOS OS COROINHAS");
+    comFuncao.forEach((item, idx) => {
+      const n = escalaMostraLinhaTodos(escala) ? idx + 2 : idx + 1;
+      linhas.push(`${String(n).padStart(2, "0")} ${item.coroinha_nome}`);
+    });
     return linhas;
   }
   return escala.itens.map((item, idx) => linhaCoroinhaV6(item, idx));
@@ -303,7 +318,7 @@ export function itensComFuncaoNaEscala(escala: Escala) {
 
 /** Vermelho: modo “todos” com funções litúrgicas ainda incompletas. */
 export function escalaTodosDestaqueVermelho(escala: Escala): boolean {
-  if (!escala.todos_coroinhas) return false;
+  if (!escalaExibeApenasComFuncao(escala)) return false;
   return !funcoesEscalaCompletas(funcoesFromItens(escala.itens));
 }
 
