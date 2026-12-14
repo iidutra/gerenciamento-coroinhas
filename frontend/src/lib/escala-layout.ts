@@ -162,18 +162,18 @@ export function ehNatal(escala: Escala): boolean {
   return mes === 12 && dia === 25;
 }
 
-/** 24 e 31/12: lista só coroinhas com função (Véspera / Ano-Novo). */
-export function ehDia24ou31Dezembro(escala: Escala): boolean {
+/** 24, 25 e 31/12: lista só coroinhas com função na escala. */
+export function ehDiasSomenteFuncaoDezembro(escala: Escala): boolean {
   const { mes, dia } = partesDataEscala(escala.data);
-  return mes === 12 && (dia === 24 || dia === 31);
+  return mes === 12 && (dia === 24 || dia === 25 || dia === 31);
 }
 
 export function escalaExibeApenasComFuncao(escala: Escala): boolean {
-  return Boolean(escala.todos_coroinhas) || ehDia24ou31Dezembro(escala);
+  return Boolean(escala.todos_coroinhas) || ehDiasSomenteFuncaoDezembro(escala);
 }
 
 export function escalaMostraLinhaTodos(escala: Escala): boolean {
-  return Boolean(escala.todos_coroinhas) && !ehDia24ou31Dezembro(escala);
+  return Boolean(escala.todos_coroinhas) && !ehDiasSomenteFuncaoDezembro(escala);
 }
 
 export const TITULO_NATAL = "Missa do Natal";

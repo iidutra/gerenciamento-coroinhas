@@ -85,16 +85,16 @@ def eh_natal(escala: Escala) -> bool:
     return escala.data.month == 12 and escala.data.day == 25
 
 
-def eh_dia_24_ou_31_dezembro(escala: Escala) -> bool:
-    return escala.data.month == 12 and escala.data.day in (24, 31)
+def eh_dias_somente_funcao_dezembro(escala: Escala) -> bool:
+    return escala.data.month == 12 and escala.data.day in (24, 25, 31)
 
 
 def escala_exibe_apenas_com_funcao(escala: Escala) -> bool:
-    return bool(escala.todos_coroinhas) or eh_dia_24_ou_31_dezembro(escala)
+    return bool(escala.todos_coroinhas) or eh_dias_somente_funcao_dezembro(escala)
 
 
 def escala_mostra_linha_todos(escala: Escala) -> bool:
-    return bool(escala.todos_coroinhas) and not eh_dia_24_ou_31_dezembro(escala)
+    return bool(escala.todos_coroinhas) and not eh_dias_somente_funcao_dezembro(escala)
 
 
 def dia_tem_natal(escalas_dia: list[Escala]) -> bool:
