@@ -8,10 +8,12 @@ import {
   funcoesVazias,
 } from "./scheduling";
 import {
+  ehDiasSomenteFuncaoDezembro,
   escalaTodosDestaqueVermelho,
   exibirObservacaoOfertorioAssessor,
   limparObservacaoEscala,
   linhaTituloV6,
+  linhasCoroinhasV6,
   observacaoCelebracao,
   TITULO_NATAL,
 } from "./escala-layout";
@@ -144,6 +146,21 @@ describe("scheduling helpers", () => {
       itens: [],
     } as Escala;
     expect(observacaoCelebracao(escala)).toBe("Adoração ao Santíssimo seguida de Missa");
+  });
+
+  it("24, 25 e 31/12 listam só coroinhas com função", () => {
+    const vespera = {
+      data: "2026-12-24",
+      todos_coroinhas: true,
+      itens: [
+        { id: 1, coroinha_nome: "João", ordem: 1, funcao: "Cruz", funcoes: ["Cruz"] },
+        { id: 2, coroinha_nome: "Maria", ordem: 2, funcao: null, funcoes: [] },
+      ],
+    } as Escala;
+    const natal = { data: "2026-12-25", itens: [] } as Escala;
+    expect(ehDiasSomenteFuncaoDezembro(vespera)).toBe(true);
+    expect(ehDiasSomenteFuncaoDezembro(natal)).toBe(true);
+    expect(linhasCoroinhasV6(vespera)).toEqual(["01 João"]);
   });
 
   it("escalaTodosDestaqueVermelho quando todos sem funções completas", () => {
